@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}eGarage - Find the Perfect Garage for Your Vehicle{% endblock %}
+{% block content %}
+
+<!-- Hero -->
+<section class="hero-section">
+    <div class="container text-center">
+        <span class="badge bg-warning text-dark mb-3 px-3 py-2 rounded-pill fs-6">⭐ Premium Car Care</span>
+        <h1 class="display-4 fw-bold mb-3">Find the perfect garage<br>for your <span style="color:#fbbf24">vehicle</span></h1>
+        <p class="lead mb-4 opacity-75">eGarage connects you with trusted, certified service providers.<br>Book your service instantly and track status in real-time.</p>
+        <a href="{% url 'services' %}" class="btn btn-warning btn-lg px-5 me-3 fw-bold">Browse Services &rarr;</a>
+        {% if not user.is_authenticated %}
+        <a href="{% url 'register' %}" class="btn btn-outline-light btn-lg px-5">Create Account</a>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Features -->
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4 text-center">
+            <div class="col-md-4">
+                <div class="card p-4">
+                    <div class="mb-3"><span style="font-size:2.5rem">🛡️</span></div>
+                    <h5 class="fw-bold">Verified Garages</h5>
+                    <p class="text-muted">All garages are thoroughly verified and certified by our team.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card p-4">
+                    <div class="mb-3"><span style="font-size:2.5rem">⚡</span></div>
+                    <h5 class="fw-bold">Instant Booking</h5>
+                    <p class="text-muted">Book your service in seconds. Choose date and get confirmed.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card p-4">
+                    <div class="mb-3"><span style="font-size:2.5rem">📍</span></div>
+                    <h5 class="fw-bold">Nearby Garages</h5>
+                    <p class="text-muted">Find the best garages near you across Gujarat and beyond.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Services Preview -->
+{% if services %}
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold">Popular Services</h2>
+            <a href="{% url 'services' %}" class="btn btn-outline-primary">View All</a>
+        </div>
+        <div class="row g-4">
+            {% for service in services %}
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="badge bg-success-subtle text-success">AVAILABLE</span>
+                            <span class="text-muted small"><i class="bi bi-building me-1"></i>{{ service.garage.location }}</span>
+                        </div>
+                        <h5 class="card-title fw-bold">{{ service.name }}</h5>
+                        <p class="text-muted small mb-2"><i class="bi bi-geo-alt me-1"></i>{{ service.garage.name }}</p>
+                        <p class="fw-bold fs-5 text-primary mb-3">Rs. {{ service.price|floatformat:0 }}</p>
+                        {% if user.is_authenticated and user.role == 'customer' %}
+                        <a href="{% url 'book_service' service.id %}" class="btn btn-primary w-100">Book Now</a>
+                        {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-outline-primary w-100">Login to Book</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- CTA -->
+{% if not user.is_authenticated %}
+<section class="py-5">
+    <div class="container text-center">
+        <h2 class="fw-bold mb-3">Ready to get started?</h2>
+        <p class="text-muted mb-4">Join thousands of customers who trust eGarage for their vehicle care.</p>
+        <a href="{% url 'register' %}" class="btn btn-primary btn-lg px-5">Create Free Account</a>
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}

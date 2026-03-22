@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% block title %}Provider Dashboard - eGarage{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="mb-4">
+        <h2 class="fw-bold mb-1"><i class="bi bi-speedometer2 me-2 text-primary"></i>Provider Dashboard</h2>
+        <p class="text-muted">Manage bookings for your garages</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="row g-3 mb-5">
+        <div class="col-md-3">
+            <div class="card text-center p-3">
+                <div class="fs-2 fw-bold text-primary">{{ garages.count }}</div>
+                <div class="text-muted small">My Garages</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center p-3">
+                <div class="fs-2 fw-bold text-warning">{{ bookings|length }}</div>
+                <div class="text-muted small">Total Bookings</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center p-3">
+                <div class="fs-2 fw-bold text-info">{{ bookings|dictsort:"status"|dictsortreversed:"status" | length }}</div>
+                <div class="text-muted small">In Progress</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center p-3">
+                <div class="fs-2 fw-bold text-success">Pending</div>
+                <div class="text-muted small">Status</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bookings -->
+    <div class="card">
+        <div class="card-header py-3">
+            <h5 class="mb-0 fw-bold"><i class="bi bi-list-check me-2"></i>Assigned Bookings</h5>
+        </div>
+        <div class="card-body p-0">
+            {% if bookings %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>#ID</th>
+                            <th>Customer</th>
+                            <th>Service</th>
+                            <th>Garage</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Payment</th>
+                            <th>Update Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in bookings %}
+                        <tr>
+                            <td><strong>#{{ booking.id }}</strong></td>
+                            <td>{{ booking.customer.get_full_name|default:booking.customer.username }}</td>
+                            <td>{{ booking.service.name }}</td>
+                            <td>{{ booking.service.garage.name }}</td>
+                            <td>{{ booking.date }}</td>
+                            <td>
+                                <span class="status-badge
+                                    {% if booking.status == 'pending' %}badge-pending
+                                    {% elif booking.status == 'in_progress' %}badge-in_progress
+                                    {% elif booking.status == 'completed' %}badge-completed
+                                    {% else %}badge-cancelled{% endif %}">
+                                    {{ booking.get_status_display }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if booking.paid %}<span class="text-success small fw-bold"><i class="bi bi-check-circle me-1"></i>Paid</span>
+                                {% else %}<span class="text-muted small">Not paid</span>{% endif %}
+                            </td>
+                            <td>
+                                <form method="post" action="{% url 'update_booking_status' booking.id %}" class="d-flex gap-2">
+                                    {% csrf_token %}
+                                    <select name="status" class="form-select form-select-sm" style="width:140px">
+                                        <option value="pending" {% if booking.status == 'pending' %}selected{% endif %}>Pending</option>
+                                        <option value="in_progress" {% if booking.status == 'in_progress' %}selected{% endif %}>In Progress</option>
+                                        <option value="completed" {% if booking.status == 'completed' %}selected{% endif %}>Completed</option>
+                                        <option value="cancelled" {% if booking.status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-sm btn-primary">Update</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-calendar-x" style="font-size:2.5rem"></i>
+                <p class="mt-2">No bookings assigned to your garages yet.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

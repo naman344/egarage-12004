@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}Payment - eGarage{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <h2 class="fw-bold mb-4"><i class="bi bi-credit-card me-2 text-primary"></i>Secure Payment</h2>
+
+            <!-- Order Summary -->
+            <div class="card mb-4">
+                <div class="card-header py-3"><h6 class="mb-0 fw-bold">Order Summary</h6></div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Service</span>
+                        <strong>{{ booking.service.name }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Garage</span>
+                        <span>{{ booking.service.garage.name }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Date</span>
+                        <span>{{ booking.date }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Booking ID</span>
+                        <span>#{{ booking.id }}</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between">
+                        <span class="fw-bold">Total Amount</span>
+                        <span class="fw-bold fs-5 text-primary">Rs. {{ booking.service.price|floatformat:0 }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mt-1">
+                        <span class="text-muted small">Your Balance</span>
+                        <span class="text-muted small">Rs. {{ request.user.balance|floatformat:0 }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Form -->
+            <div class="card">
+                <div class="card-header py-3">
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-lock me-1"></i>Card Details</h6>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label fw-medium">Card Number</label>
+                            {{ form.card_number }}
+                            {% if form.card_number.errors %}<div class="text-danger small">{{ form.card_number.errors }}</div>{% endif %}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-medium">Cardholder Name</label>
+                            {{ form.card_name }}
+                        </div>
+                        <div class="row g-3 mb-4">
+                            <div class="col-6">
+                                <label class="form-label fw-medium">Expiry (MM/YY)</label>
+                                {{ form.expiry }}
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-medium">CVV</label>
+                                {{ form.cvv }}
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center mb-4 p-3 bg-light rounded-3">
+                            <i class="bi bi-shield-check text-success me-2 fs-4"></i>
+                            <small class="text-muted">Your payment is secured with 256-bit encryption. This is a demo payment — no real money will be charged.</small>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100 py-2 fw-semibold fs-5">
+                            <i class="bi bi-check-circle me-1"></i>Pay Rs. {{ booking.service.price|floatformat:0 }}
+                        </button>
+                        <a href="{% url 'my_bookings' %}" class="btn btn-outline-secondary w-100 mt-2">Cancel</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% block extra_js %}
+<script>
+document.querySelector('[placeholder="1234 5678 9012 3456"]').addEventListener('input', function(e) {
+    let v = e.target.value.replace(/\D/g, '').substring(0, 16);
+    e.target.value = v.replace(/(.{4})/g, '$1 ').trim();
+});
+</script>
+{% endblock %}
+{% endblock %}
